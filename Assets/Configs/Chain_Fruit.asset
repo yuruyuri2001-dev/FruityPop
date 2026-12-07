@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e41b63a73d364f028a325d623089b4b, type: 3}
+  m_Name: Chain_Fruit
+  m_EditorClassIdentifier: Assembly-CSharp::SuikaDelivery.Data.ChainConfigSO
+  chainId: fruit
+  displayName: "Tr\xE1i C\xE2y"
+  visualShape: 0
+  physicsMaterial: {fileID: 6200000, guid: 4fdcc32e99fdb4c9a916c4740788b722, type: 2}
+  colliderDensity: 1
+  angularDamping: 0.2
+  popAtMaxTier: 1
+  tiers:
+  - tier: 1
+    label: "V\u1EA3i"
+    radius: 0.22
+    tint: {r: 0.8509804, g: 0.14901961, b: 0.28235295, a: 1}
+    spawnWeight: 25
+    animationFrames:
+    - {fileID: 21300000, guid: b48ffd318cbde4a7ea9e321005070c89, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0.0026, y: 0.0052}
+  - tier: 2
+    label: "Nh\xE3n"
+    radius: 0.26
+    tint: {r: 0.8509804, g: 0.60784316, b: 0.21960784, a: 1}
+    spawnWeight: 25
+    animationFrames:
+    - {fileID: 21300000, guid: 5c193661191304d9da2802d562762c07, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0.0024, y: 0.0024}
+  - tier: 3
+    label: "M\u0103ng c\u1EE5t"
+    radius: 0.31
+    tint: {r: 0.41960785, g: 0.17254902, b: 0.65882355, a: 1}
+    spawnWeight: 25
+    animationFrames:
+    - {fileID: 21300000, guid: b83bae3cb9bf94289b00c51d704399c3, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0.0025, y: 0.0049}
+  - tier: 4
+    label: "T\xE1o ta"
+    radius: 0.37
+    tint: {r: 0.3254902, g: 0.72156864, b: 0.15686275, a: 1}
+    spawnWeight: 25
+    animationFrames:
+    - {fileID: 21300000, guid: 932b7bebe9f444c1188ea4d6f4d59b3c, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: 0.0179}
+  - tier: 5
+    label: "Xo\xE0i"
+    radius: 0.44
+    tint: {r: 0.9019608, g: 0.6392157, b: 0.07058824, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: da32ef138b68347f491d31f86bb05f29, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 1
+    colliderSize: {x: 0.9297, y: 1.0757}
+    visualOffset: {x: 0.0081, y: 0.0324}
+  - tier: 6
+    label: Thanh long
+    radius: 0.52
+    tint: {r: 0.92156863, g: 0.15686275, b: 0.47843137, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: 896d32e78334a48f2a067527f6e03220, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 1
+    colliderSize: {x: 0.8954, y: 1.1167}
+    visualOffset: {x: 0, y: 0}
+  - tier: 7
+    label: "M\xEDt"
+    radius: 0.62
+    tint: {r: 0.5803922, g: 0.61960787, b: 0.13333334, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: 75b9f4de62ded4e93af7f1ca8a82f3b9, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: 0.0379}
+  - tier: 8
+    label: "S\u1EA7u ri\xEAng"
+    radius: 0.73
+    tint: {r: 0.4862745, g: 0.83137256, b: 0.11764706, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: 61ce4b66c9e6b4c2d874a0c89419c3e3, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: 0}
+  - tier: 9
+    label: "D\u1EE9a"
+    radius: 0.86
+    tint: {r: 0.8784314, g: 0.60784316, b: 0.078431375, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: 6ea438b3d9a8c4b2c917713e50bf5ece, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0.0025, y: 0.0909}
+  - tier: 10
+    label: "D\u01B0a l\u01B0\u1EDBi"
+    radius: 1.01
+    tint: {r: 0.4, g: 0.72156864, b: 0.47843137, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: ea6b5149fd30c4de384cbc5c291a730e, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0.0024, y: 0.0455}
+  - tier: 11
+    label: "D\u01B0a h\u1EA5u"
+    radius: 1.18
+    tint: {r: 0.12941177, g: 0.5882353, b: 0.3254902, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: 1ecefae02017840fc87edc51a143dee7, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: -0.0224}
+  - tier: 12
+    label: "B\xED ng\xF4"
+    radius: 1.36
+    tint: {r: 0.93333334, g: 0.44705883, b: 0.09411765, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: f19e930b6ec054b35946e4bf52b5bf57, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 1
+    colliderSize: {x: 1.0668, y: 0.9372}
+    visualOffset: {x: 0, y: 0.0449}
+  - tier: 13
+    label: "D\u01B0a Ho\xE0ng Kim"
+    radius: 1.56
+    tint: {r: 0.9490196, g: 0.7607843, b: 0.14117648, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: b438e9cbd26c4463bb678fea6d4bf1d5, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: 0.0243}
+  - tier: 14
+    label: "Tr\xF9m C\u1EA7u V\u1ED3ng"
+    radius: 1.78
+    tint: {r: 0.78431374, g: 0.29411766, b: 0.9490196, a: 1}
+    spawnWeight: 0
+    animationFrames:
+    - {fileID: 21300000, guid: ffe30578a518046bb9d4890a4eceeb10, type: 3}
+    animationFps: 7
+    useCapsuleCollider: 0
+    colliderSize: {x: 1, y: 1}
+    visualOffset: {x: 0, y: 0.0072}

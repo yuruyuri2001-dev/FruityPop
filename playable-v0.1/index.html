@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Suika Delivery — Bản A (Tự giao)</title>
+  <link rel="stylesheet" href="./styles.css?v=booster16">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Top HUD Bar -->
+    <header class="hud-header">
+      <div class="hud-left">
+        <span class="booster-tag" id="booster-label">Trái Cây Tươi</span>
+        <span class="combo-pill" id="mult-pill">×1</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box" title="Điểm hiện tại">
+          <span class="stat-caption">Điểm</span>
+          <span class="stat-value tabular" id="stat-score">0</span>
+        </div>
+        <div class="stat-box" title="Kỷ lục cao nhất">
+          <span class="stat-caption">Kỷ lục</span>
+          <span class="stat-value stat-best tabular" id="stat-highscore">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-retry-quick" class="icon-button" aria-label="Chơi lại" title="Chơi lại (R)">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button id="btn-mute" class="icon-button" aria-label="Bật/Tắt âm thanh" title="Âm thanh (M)">
+          <svg id="icon-sound-on" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Single Focused Order Bar (Main Stage Order + Dynamic Rescue Order) -->
+    <section class="order-bar" aria-label="Đơn hàng hiện tại">
+      <div id="order-cards" class="order-cards-container">
+        <!-- Rendered dynamically by main.js -->
+      </div>
+    </section>
+
+    <!-- Evolution Strip (1 -> 11 Progression Bar) + Fever Gauge -->
+    <section class="evolution-bar" id="evolution-bar" aria-label="Chuỗi tiến hóa &amp; Hưng phấn">
+      <div id="evolution-strip" class="evolution-strip"></div>
+      <div id="fever-widget" class="fever-widget">
+        <span class="fever-label tabular" id="fever-label">Hưng phấn 0% • Đầy = ×2 điểm</span>
+        <div class="fever-track">
+          <div class="fever-fill" id="fever-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Canvas Play Area -->
+    <main class="canvas-wrapper" id="canvas-wrapper">
+      <div class="variant-watermark variant-a" aria-label="Phiên bản A Tự động giao">BẢN A · TỰ GIAO</div>
+      <div id="board-switch-tabs" class="board-switch-tabs hidden" role="tablist" aria-label="Chuyển thùng Quả và Nước">
+        <button type="button" class="board-tab-btn active" id="tab-board-fruit" data-board="fruit">
+          <span class="board-tab-dot" id="dot-board-fruit"></span>
+          <span>Quả</span>
+        </button>
+        <button type="button" class="board-tab-btn" id="tab-board-water" data-board="water">
+          <span class="board-tab-dot" id="dot-board-water"></span>
+          <span>Nước</span>
+        </button>
+      </div>
+      <canvas id="game-canvas"></canvas>
+      <div id="callout-layer" class="callout-layer" aria-hidden="true"></div>
+      <div id="status-toast" class="status-toast hidden"></div>
+    </main>
+
+    <!-- Bottom Controls Bar: Wave Progress + NEXT Preview -->
+    <footer class="bottom-bar">
+      <div id="phase-progress-card" class="phase-progress-card" title="Giao đủ mốc đơn để mở khóa Booster mới &amp; giữ nguyên bàn chơi">
+        <div class="phase-progress-top">
+          <span class="btn-subtext" id="phase-progress-sub">Wave 2 → Sữa</span>
+          <span class="btn-title tabular" id="phase-progress-title">Giao 0 / 4</span>
+        </div>
+        <div class="phase-progress-track">
+          <div class="phase-progress-fill" id="phase-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="next-preview-card" title="Quả tiếp theo sẽ thả">
+        <span class="next-shape-badge" id="next-preview-shape"></span>
+        <div class="next-text-group">
+          <span class="btn-subtext">Tiếp theo</span>
+          <span class="btn-title" id="next-preview-name">--</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Subtle Desktop Keyboard Shortcuts Strip -->
+    <div class="kbd-shortcuts" aria-hidden="true">
+      <span>Tap: Thả 1</span>
+      <span>Giữ ≥0.4s: Xả liên tục</span>
+      <span>A/D: Ngắm</span>
+      <span>R: Chơi lại</span>
+      <span>M: Âm thanh</span>
+    </div>
+
+    <!-- START MENU OVERLAY -->
+    <div id="menu-overlay" class="overlay">
+      <div class="overlay-card">
+        <div class="overlay-header">
+          <span class="overlay-badge">BẢN A • TỰ ĐỘNG GIAO</span>
+          <h1 class="overlay-title">SUIKA DELIVERY</h1>
+          <p class="overlay-desc">Thả Trái Cây • Gộp cấp cao • Tự động giao &amp; chuyển thùng</p>
+        </div>
+
+        <div class="menu-rules">
+          <div class="rule-item">
+            <span class="rule-bullet"></span>
+            <span><strong>Tap</strong> thả 1 quả (T1–T5 đều 20% chuẩn Suika) hoặc <strong>Giữ ≥0.4s</strong> xả liên tục — mỗi Stage gồm <strong>4 đơn chính</strong>.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-bullet"></span>
+            <span>Đủ món <strong>ở bất kỳ vị trí nào trong thùng</strong> sẽ tự động giao ngay (không bị khóa khi bị đè). Gộp <strong>Lv9–11</strong> thưởng lớn + cộng thẳng tiến độ &amp; được giữ quả!</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-bullet"></span>
+            <span>Từ Stage 5 mở <strong>Thùng Nước</strong> — khi đủ 1 vế, game <strong>tự động chuyển thùng</strong> giúp bạn tập trung gộp mà không cần bấm đổi.</span>
+          </div>
+        </div>
+
+        <button id="btn-start-game" class="primary-button">Bắt đầu chơi</button>
+      </div>
+    </div>
+
+    <!-- WATER MECHANIC UNLOCK INTRO OVERLAY (Stage 5+) -->
+    <div id="water-unlock-overlay" class="overlay hidden">
+      <div class="overlay-card modal-water-unlock">
+        <div class="overlay-header">
+          <span class="overlay-badge water-badge">MỞ KHÓA STAGE 5</span>
+          <h2 class="overlay-title">THÙNG THẢ NƯỚC</h2>
+          <p class="overlay-desc">Chế độ chất lỏng song hành — tự động chuyển thùng</p>
+        </div>
+
+        <div class="menu-rules">
+          <div class="rule-item">
+            <span class="rule-bullet water-bullet"></span>
+            <span><strong>Đơn song hành:</strong> Từ Stage 5+, mỗi đơn gồm <strong>1 Quả + 1 Nước</strong>. Hai thùng độc lập, giữ nguyên toàn bộ vị trí.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-bullet water-bullet"></span>
+            <span><strong>Vật lý chất lỏng:</strong> Giọt nước rất trơn, nảy dẻo và rung theo sóng va chạm — khó giữ cố định hơn trái cây.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-bullet water-bullet"></span>
+            <span><strong>Tự động chuyển thùng:</strong> Vừa gộp đủ vế Quả (hoặc Nước), game sẽ <strong>tự chuyển sang thùng còn lại</strong> để bạn hoàn tất đơn.</span>
+          </div>
+        </div>
+
+        <button id="btn-water-unlock-ok" class="primary-button water-primary-btn">Đã hiểu, vào Stage 5</button>
+      </div>
+    </div>
+
+    <!-- LOSE OVERLAY (Game Over) -->
+    <div id="lose-overlay" class="overlay hidden">
+      <div class="overlay-card modal-fail">
+        <div class="result-badge danger" id="lose-badge">TRÀN THÙNG</div>
+        <h2 class="overlay-title" id="lose-title">Tràn Thùng</h2>
+        <p class="overlay-desc" id="lose-desc">Vật phẩm nằm trên vạch đỏ vượt quá 1.8 giây.</p>
+
+        <div class="result-stats">
+          <div class="result-stat-item">
+            <span class="stat-caption">Tổng điểm</span>
+            <span class="result-stat-val tabular" id="lose-stat-score">0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Kỷ lục</span>
+            <span class="result-stat-val tabular" id="lose-stat-best">0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Stage / Đơn</span>
+            <span class="result-stat-val tabular" id="lose-stat-orders">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-lose-retry" class="primary-button">Chơi lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=booster16"></script>
+</body>
+</html>

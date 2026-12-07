@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Suika Quán Ăn — v0.3 (Túi Giao Hàng &amp; Nâng Cấp Quán)</title>
+  <link rel="stylesheet" href="./styles.css?v=shop1">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Top HUD Bar -->
+    <header class="hud-header">
+      <div class="hud-left">
+        <span class="shop-tag" id="shop-day-label">Ngày 1</span>
+        <span class="mult-pill tabular" id="wave-mult-pill">×1.0</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box" title="Xu kiếm được trong ngày hôm nay">
+          <span class="stat-caption">Xu hôm nay</span>
+          <span class="stat-value tabular" id="stat-day-coins">+0</span>
+        </div>
+        <div class="stat-box" title="Tổng Xu đang có để xây quán (không mất khi tràn quầy)">
+          <span class="stat-caption">Kho Xu</span>
+          <span class="stat-value stat-best tabular" id="stat-total-coins">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-open-shop-hud" class="icon-button" aria-label="Về Sảnh Quán Ăn" title="Xem Sảnh Quán Ăn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l2-5h14l2 5"></path>
+            <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path>
+            <path d="M5 12v8h14v-8"></path>
+            <path d="M10 20v-5h4v5"></path>
+          </svg>
+        </button>
+        <button id="btn-mute" class="icon-button" aria-label="Bật/Tắt âm thanh" title="Âm thanh (M)">
+          <svg id="icon-sound-on" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Simultaneous Order Bar (4 -> 5 -> 6 exact-tier orders per wave) -->
+    <section class="order-bar" aria-label="Đơn hàng của đợt khách">
+      <div id="order-cards" class="order-cards-container grid-4"></div>
+    </section>
+
+    <!-- Evolution Strip + Wave Bag Progress -->
+    <section class="evolution-bar" aria-label="Chuỗi trái cây &amp; Tiến độ Đợt">
+      <div id="evolution-strip" class="evolution-strip"></div>
+      <div class="wave-strip">
+        <span class="wave-label tabular" id="wave-label">Đợt 1 · Sáng Mở Quán</span>
+        <span class="wave-bag-status tabular" id="wave-bag-status">Túi 0/4 • Nổ +55 Xu</span>
+      </div>
+    </section>
+
+    <!-- Canvas Play Area -->
+    <main class="canvas-wrapper" id="canvas-wrapper">
+      <div class="variant-watermark" id="theme-watermark">v0.3 · XE VỈA HÈ</div>
+
+      <div id="tool-banner" class="tool-banner hidden">
+        <span class="tool-banner-text">Chạm vào 1 quả trái cây trong thùng để xóa (không xóa Túi)</span>
+        <button id="btn-cancel-tool" type="button" class="tool-banner-cancel">Hủy</button>
+      </div>
+
+      <canvas id="game-canvas"></canvas>
+      <div id="callout-layer" class="callout-layer" aria-hidden="true"></div>
+      <div id="status-toast" class="status-toast hidden"></div>
+    </main>
+
+    <!-- Bottom Controls Bar: 2 Hard-Capped Shop Tools + Deliver CTA + Next Fruit -->
+    <footer class="bottom-bar">
+      <div class="tools-group">
+        <button id="btn-tool-shake" type="button" class="tool-button" title="Lắc quầy (mở bằng Máy Xay ở Quán)">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h2"></path>
+            <path d="M18 12h2"></path>
+            <rect x="7" y="6" width="10" height="12" rx="2"></rect>
+            <path d="M2 8l2 4-2 4"></path>
+            <path d="M22 8l-2 4 2 4"></path>
+          </svg>
+          <span class="tool-name">Lắc</span>
+          <span class="tool-badge tabular" id="badge-tool-shake">🔒</span>
+        </button>
+
+        <button id="btn-tool-remove" type="button" class="tool-button" title="Xóa 1 quả (mở bằng Kệ Dọn ở Quán)">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span class="tool-name">Xóa</span>
+          <span class="tool-badge tabular" id="badge-tool-remove">🔒</span>
+        </button>
+      </div>
+
+      <div id="phase-progress-card" class="phase-progress-card">
+        <div class="phase-progress-top">
+          <span class="btn-subtext" id="phase-progress-sub">Đợt 1 · Đóng túi</span>
+          <span class="btn-title tabular" id="phase-progress-title">0 / 4</span>
+        </div>
+        <div class="phase-progress-track">
+          <div class="phase-progress-fill" id="phase-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button id="btn-manual-deliver" type="button" class="manual-deliver-btn hidden" aria-label="Đóng túi đơn hàng">
+        <span class="manual-deliver-title" id="manual-deliver-title">ĐÓNG TÚI</span>
+        <span class="manual-deliver-sub" id="manual-deliver-sub">Bấm hoặc phím F</span>
+      </button>
+
+      <div class="next-preview-card" title="Quả tiếp theo sẽ thả">
+        <span class="next-shape-badge" id="next-preview-shape"></span>
+        <div class="next-text-group">
+          <span class="btn-subtext">Tiếp</span>
+          <span class="btn-title" id="next-preview-name">--</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Desktop Shortcuts Hint -->
+    <div class="kbd-shortcuts" aria-hidden="true">
+      <span>Tap: Thả 1</span>
+      <span>Giữ: Xả nhanh</span>
+      <span>A/D: Ngắm</span>
+      <span>F: Đóng túi</span>
+      <span>M: Âm thanh</span>
+    </div>
+
+    <!-- RESTAURANT HUB OVERLAY (Start & Between Days) -->
+    <div id="shop-overlay" class="overlay">
+      <div class="overlay-card shop-hub-card">
+        <div class="shop-hub-top">
+          <div>
+            <span class="overlay-badge" id="hub-theme-badge">XE TRÁI CÂY VỈA HÈ</span>
+            <h1 class="overlay-title" id="hub-title">Sảnh Quán Ăn</h1>
+          </div>
+          <div class="hub-coin-pill tabular">
+            <span class="coin-dot">●</span>
+            <span id="hub-coins">0</span> Xu
+          </div>
+        </div>
+
+        <!-- Dynamic Visual Shopfront Preview -->
+        <div class="shopfront-stage" id="shopfront-stage">
+          <div class="shop-awning" id="shop-awning">
+            <span class="shop-neon-sign" id="shop-neon-sign">VIP NEON</span>
+          </div>
+          <div class="shop-interior">
+            <div class="shop-prop prop-blender" id="prop-blender" title="Máy Xay Siêu Tốc">
+              <span class="prop-chip">MÁY XAY</span>
+            </div>
+            <div class="shop-counter" id="shop-counter">
+              <span class="shop-counter-title" id="shop-counter-label">Quầy Lv.0</span>
+            </div>
+            <div class="shop-prop prop-bin" id="prop-bin" title="Kệ Dọn Thông Minh">
+              <span class="prop-chip">KỆ DỌN</span>
+            </div>
+          </div>
+          <div class="shop-completion-row">
+            <span class="shop-completion-text tabular" id="shop-completion-text">Hoàn thiện quán: 0%</span>
+            <span class="shop-best-text tabular" id="shop-best-text">Kỷ lục: Đợt 1</span>
+          </div>
+          <div class="shop-completion-track">
+            <div class="shop-completion-fill" id="shop-completion-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 5 Permanent Upgrades List -->
+        <div class="upgrades-list" id="upgrades-list"></div>
+
+        <div class="shop-hub-rules">
+          <strong>Luật v0.3:</strong> Ghép <strong>đúng cấp</strong> để <strong>Đóng Túi</strong> (thu nhỏ thành túi hàng cản đường). Chốt hết cả đợt (<strong>4→5→6 đơn</strong>) để <strong>nổ sạch túi &amp; ăn Xu đậm</strong>. Tràn quầy là hết ca — <strong>Quán &amp; Xu giữ vĩnh viễn!</strong>
+        </div>
+
+        <div class="hub-footer-actions">
+          <button id="btn-start-day" class="primary-button">Mở Quán — Ngày 1</button>
+          <button id="btn-reset-meta" type="button" class="text-danger-btn">Reset dữ liệu quán để test lại từ Ngày 1</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- END OF DAY OVERLAY (Overflow = Closing Shift) -->
+    <div id="day-end-overlay" class="overlay hidden">
+      <div class="overlay-card modal-fail">
+        <div class="result-badge danger" id="end-badge">HẾT CA • TRÀN QUẦY</div>
+        <h2 class="overlay-title" id="end-title">Đóng Cửa Ngày 1</h2>
+        <p class="overlay-desc" id="end-desc">Quầy hàng quá tải! Toàn bộ Xu kiếm được hôm nay đã được cất vào két của quán.</p>
+
+        <div class="result-stats result-stats-3">
+          <div class="result-stat-item">
+            <span class="stat-caption">Xu ca này</span>
+            <span class="result-stat-val accent-val tabular" id="end-stat-coins">+0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Đợt / Đơn</span>
+            <span class="result-stat-val tabular" id="end-stat-waves">1 / 0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Tổng Kho Xu</span>
+            <span class="result-stat-val best-val tabular" id="end-stat-total">0</span>
+          </div>
+        </div>
+
+        <p class="end-upgrade-hint hidden" id="end-upgrade-hint"></p>
+
+        <div class="modal-actions">
+          <button id="btn-go-shop" class="primary-button">Về Quán Nâng Cấp</button>
+          <button id="btn-next-day-direct" class="secondary-button">Mở Quán Ngày Mới Ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=shop1"></script>
+</body>
+</html>

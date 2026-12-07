@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Suika Quán Ăn — v0.5.3 (Endless High-Skill)</title>
+  <link rel="stylesheet" href="./styles.css?v=rhythm4">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Top HUD Bar -->
+    <header class="hud-header">
+      <div class="hud-left">
+        <span class="shop-tag" id="shop-day-label">Ngày 1</span>
+        <span class="star-pill tabular" id="stat-day-stars">0★</span>
+        <span class="shelf-mult-pill tabular" id="stat-shelf-mult" title="Hệ số nhân Xu theo số tầng kệ đã nâng">Sàn ×1.0</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box" title="Xu kiếm được trong ngày hôm nay">
+          <span class="stat-caption">Xu hôm nay</span>
+          <span class="stat-value tabular" id="stat-day-coins">+0</span>
+        </div>
+        <div class="stat-box" title="Tổng Xu đang có để nâng cấp quán">
+          <span class="stat-caption">Kho Xu</span>
+          <span class="stat-value stat-best tabular" id="stat-total-coins">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-open-shop-hud" class="icon-button" aria-label="Về Sảnh Quán Ăn" title="Về Sảnh Quán Ăn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l2-5h14l2 5"></path>
+            <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path>
+            <path d="M5 12v8h14v-8"></path>
+            <path d="M10 20v-5h4v5"></path>
+          </svg>
+        </button>
+        <button id="btn-mute" class="icon-button" aria-label="Bật/Tắt âm thanh" title="Âm thanh (M)">
+          <svg id="icon-sound-on" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="svg-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Trip Rank Forecast + 3 Auto-Sweep Target Slots -->
+    <section class="order-bar" id="order-bar" aria-label="3 Mục Tiêu Chuyến Xe Tự Động Hút">
+      <div class="rank-forecast-bar" id="rank-forecast-bar">
+        <span class="forecast-pill bronze tabular" id="forecast-bronze">1/3 ĐỒNG • 1★</span>
+        <span class="forecast-pill silver tabular" id="forecast-silver">2/3 BẠC • 3★</span>
+        <span class="forecast-pill gold tabular" id="forecast-gold">3/3 VÀNG • 8★ ✦ -5%</span>
+        <span class="vip-trip-tag hidden" id="vip-trip-tag">VIP ×1.5</span>
+      </div>
+      <div id="order-targets" class="order-targets-grid"></div>
+    </section>
+
+    <!-- 12-Drop Trip Countdown Bar -->
+    <section class="rhythm-bar" id="rhythm-bar" aria-label="Đếm Ngược Xe Tự Động Hút">
+      <div class="rhythm-top">
+        <span class="rhythm-title tabular" id="rhythm-title">Chuyến #1 • Xe tự hút sau 12 lượt</span>
+        <span class="fruit-scale-badge tabular" id="fruit-scale-badge">Bóng: 100%</span>
+      </div>
+      <div class="rhythm-pips" id="rhythm-pips"></div>
+    </section>
+
+    <!-- Canvas Play Area -->
+    <main class="canvas-wrapper" id="canvas-wrapper">
+      <div class="variant-watermark" id="theme-watermark">v0.5.3 · XE VỈA HÈ · VÒI LV1–4</div>
+
+      <div id="tool-banner" class="tool-banner hidden">
+        <span class="tool-banner-text">Chạm vào 1 quả trái cây trong thùng để xóa</span>
+        <button id="btn-cancel-tool" type="button" class="tool-banner-cancel">Hủy</button>
+      </div>
+
+      <canvas id="game-canvas"></canvas>
+      <div id="callout-layer" class="callout-layer" aria-hidden="true"></div>
+      <div id="status-toast" class="status-toast hidden"></div>
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="bottom-bar">
+      <div class="tools-group">
+        <button id="btn-tool-shake" type="button" class="tool-button" title="Lắc quầy (mở bằng Máy Xay ở Quán)">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h2"></path>
+            <path d="M18 12h2"></path>
+            <rect x="7" y="6" width="10" height="12" rx="2"></rect>
+            <path d="M2 8l2 4-2 4"></path>
+            <path d="M22 8l-2 4 2 4"></path>
+          </svg>
+          <span class="tool-name">Lắc</span>
+          <span class="tool-badge tabular" id="badge-tool-shake">🔒</span>
+        </button>
+
+        <button id="btn-tool-remove" type="button" class="tool-button" title="Xóa 1 quả (mở bằng Kệ Dọn ở Quán)">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span class="tool-name">Xóa</span>
+          <span class="tool-badge tabular" id="badge-tool-remove">🔒</span>
+        </button>
+      </div>
+
+      <div id="rack-progress-card" class="rack-progress-card">
+        <div class="rack-progress-top">
+          <span class="btn-subtext" id="rack-progress-sub">Tầng 1 (Đầy → ×1.3)</span>
+          <span class="btn-title tabular" id="rack-progress-title">0 / 6 kiện</span>
+        </div>
+        <div class="rack-progress-track">
+          <div class="rack-progress-fill" id="rack-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="next-preview-card" title="Quả tiếp theo sẽ thả (Lv1–Lv4)">
+        <span class="next-shape-badge" id="next-preview-shape"></span>
+        <div class="next-text-group">
+          <span class="btn-subtext">Tiếp</span>
+          <span class="btn-title" id="next-preview-name">--</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Desktop Shortcuts -->
+    <div class="kbd-shortcuts" aria-hidden="true">
+      <span>Kéo / A,D: Ngắm</span>
+      <span>Thả tay / Space: Rơi 1 quả</span>
+      <span>Hết 12 lượt: Xe tự hút 1/2/3 món → Đồng/Bạc/Vàng</span>
+      <span>M: Âm thanh</span>
+    </div>
+
+    <!-- RESTAURANT HUB OVERLAY -->
+    <div id="shop-overlay" class="overlay">
+      <div class="overlay-card shop-hub-card">
+        <div class="shop-hub-top">
+          <div>
+            <span class="overlay-badge" id="hub-theme-badge">XE TRÁI CÂY VỈA HÈ</span>
+            <h1 class="overlay-title" id="hub-title">Sảnh Quán • Ngày 1</h1>
+          </div>
+          <div class="hub-coin-pill tabular">
+            <span class="coin-dot">●</span>
+            <span id="hub-coins">0</span> Xu
+          </div>
+        </div>
+
+        <div class="shopfront-stage">
+          <div class="shop-awning" id="shop-awning">
+            <span class="shop-neon-sign" id="shop-neon-sign">BIỂN CHƯA LẮP</span>
+          </div>
+          <div class="shop-interior">
+            <div class="shop-prop" id="prop-blender"><span class="prop-chip">MÁY XAY</span></div>
+            <div class="shop-counter" id="shop-counter">
+              <span class="shop-counter-title" id="shop-counter-label">Quầy Lv.0</span>
+            </div>
+            <div class="shop-prop" id="prop-bin"><span class="prop-chip">KỆ DỌN</span></div>
+          </div>
+          <div class="shop-completion-row">
+            <span class="shop-completion-text tabular" id="shop-completion-text">Hoàn thiện quán: 0%</span>
+            <span class="shop-best-text tabular" id="shop-best-text">Kỷ lục: 0★ (0 kiện)</span>
+          </div>
+          <div class="shop-completion-track">
+            <div class="shop-completion-fill" id="shop-completion-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="upgrades-list" id="upgrades-list"></div>
+
+        <div class="shop-hub-rules">
+          <strong>Luật v0.5.3 (Endless High-Skill):</strong> Vòi thả tự nâng cấp theo Tầng (<strong>Lv1–4 → Lv2–5 → Lv3–6</strong>) để giữ chuỗi Vàng khả thi. Kéo co cỡ bóng <strong>80%↔120%</strong> (0/3 &amp; 1/3 phình, 2/3 Bạc ngắt phạt, 3/3 Vàng thu nhỏ). Ghép <strong>Dưa hấu Lv.11</strong> vừa nổ Jackpot vừa <strong>hạ 1 tầng sàn</strong>; từ Tầng 4+ kích hoạt <strong>Siêu Tốc</strong> (12 → 11 → 10 → 9 lượt/chuyến)!
+        </div>
+
+        <div class="hub-footer-actions">
+          <button id="btn-start-day" class="primary-button">Mở Quán — Ngày 1</button>
+          <button id="btn-reset-meta" type="button" class="text-danger-btn">Reset dữ liệu quán về Ngày 1</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- END-OF-DAY SUMMARY OVERLAY -->
+    <div id="day-end-overlay" class="overlay hidden">
+      <div class="overlay-card modal-fail">
+        <div class="result-badge danger" id="end-badge">HẾT CA • TRÀN QUẦY</div>
+        <h2 class="overlay-title" id="end-title">Tổng Kết Ngày 1</h2>
+        <p class="overlay-desc" id="end-desc">Quầy hàng quá tải! Toàn bộ Xu hôm nay đã được cất vào két của quán.</p>
+
+        <div class="end-rank-breakdown">
+          <span class="rank-pill bronze tabular" id="end-cnt-bronze">0 Đồng</span>
+          <span class="rank-pill silver tabular" id="end-cnt-silver">0 Bạc</span>
+          <span class="rank-pill gold tabular" id="end-cnt-gold">0 Vàng</span>
+        </div>
+
+        <div class="result-stats result-stats-3">
+          <div class="result-stat-item">
+            <span class="stat-caption">Tổng Kiện / Sao</span>
+            <span class="result-stat-val tabular" id="end-stat-stars">0 kiện · 0★</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Xu ca này</span>
+            <span class="result-stat-val accent-val tabular" id="end-stat-coins">+0</span>
+          </div>
+          <div class="result-stat-item">
+            <span class="stat-caption">Tổng Kho Xu</span>
+            <span class="result-stat-val best-val tabular" id="end-stat-total">0</span>
+          </div>
+        </div>
+
+        <p class="end-upgrade-hint hidden" id="end-upgrade-hint"></p>
+
+        <div class="modal-actions">
+          <button id="btn-go-shop" class="primary-button">Về Quán Nâng Cấp</button>
+          <button id="btn-next-day-direct" class="secondary-button">Mở Quán Ngày Mới Ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=rhythm4"></script>
+</body>
+</html>

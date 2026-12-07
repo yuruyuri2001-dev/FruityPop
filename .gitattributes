@@ -1,0 +1,37 @@
+# Normalize line endings automatically across macOS, Windows, and Linux
+* text=auto eol=lf
+
+# Unity YAML & script files
+*.cs text diff=csharp
+*.shader text
+*.hlsl text
+*.cginc text
+*.json text
+*.csproj text
+*.md text
+*.js text
+*.mjs text
+*.html text
+*.css text
+*.unity text
+*.prefab text
+*.asset text
+*.mat text
+*.meta text
+*.physicMaterial text
+*.physicsMaterial2D text
+*.inputactions text
+
+# Binary assets (prevent Git from corrupting line endings)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.psd binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.zip binary
+*.blend binary

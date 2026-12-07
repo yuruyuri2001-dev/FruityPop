@@ -1,0 +1,70 @@
+# Unity generated folders (project root)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Assets/AssetStoreTools*
+
+# Unity generated IDE project files at root (keep Tests~/CoreTests/CoreTests.csproj)
+/*.csproj
+/*.unityproj
+/*.sln
+/*.slnx
+/*.suo
+/*.tmp
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.svd
+/*.pdb
+/*.mdb
+/*.opendb
+/*.VC.db
+/*.pidb.meta
+/*.pdb.meta
+/*.mdb.meta
+/sysinfo.txt
+crashlytics-build.properties
+
+# Mobile build artifacts & signing secrets (NEVER commit)
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+*.unitypackage
+*.app
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.cer
+*.key
+.env
+.env.*
+
+# .NET / NuGet local caches & test build outputs
+/.local/
+/.nuget/
+Tests~/CoreTests/bin/
+Tests~/CoreTests/obj/
+Tests~/CoreTests/.local/
+Tests~/CoreTests/.nuget/
+
+# OS & editor clutter
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+
+# Heavy local-only source files, packaged zips & macOS helper launchers
+/ArtSource/
+/web-deploy/
+/Mo-*.command
+/Suika-Delivery-iPhone.html

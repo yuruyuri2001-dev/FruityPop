@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Assets\Scripts\Core\DoodleFrameMath.cs" Link="DoodleFrameMath.cs" />
+    <Compile Include="..\..\Assets\Scripts\Core\SingleOrderOrbsCore.cs" Link="SingleOrderOrbsCore.cs" />
+  </ItemGroup>
+</Project>
