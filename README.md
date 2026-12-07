@@ -1,4 +1,4 @@
-# Suika Delivery (`Clone Ruika`)
+# FuityPop
 
 Game mobile màn hình dọc (**9:16**) xây dựng bằng **Unity 6 (`6000.4.5f1`, URP 2D + Input System mới)** kết hợp vòng lặp **Suika Trái Cây 14 cấp** với cơ chế **1 Đơn Hàng Duy Nhất** và **kỹ năng Bóng Đồng** (phá liên tục quả Lv1–Lv5).
 
